@@ -1,0 +1,198 @@
+<% layout "layouts/layout", scripts: 'https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js, /scripts/custom-fields.js, /scripts/checkout.js', page_title: 'Carrinho' %>
+
+<% load "checkout_fields" %>
+
+<script id="__centralcart_checkout_fields" type="application/json"><%= checkout_fields | json %></script>
+
+<section id="checkout" class="container mx-auto max-w-screen-lg py-8">
+  <div>
+    <div class="mb-4">
+      <h1 class="text-xl md:text-2xl font-semibold mb-1">Checkout</h1>
+      <nav aria-label="breadcrumb">
+        <ol class="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
+          <li class="inline-flex items-center gap-1.5">
+            <a class="transition-colors hover:text-foreground" href="/">Início</a>
+          </li>
+          <li role="presentation" aria-hidden="true"><i data-lucide="chevron-right" class="size-4"></i></li>
+          <li class="inline-flex items-center gap-1.5">
+            <a class="transition-colors hover:text-foreground" href="#">Checkout</a>
+          </li>
+        </ol>
+      </nav>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8 min-h-[60vh]">
+      <div class="space-y-6">
+        <div class="bg-muted rounded-cc border h-fit backdrop-blur-sm">
+          <div class="border-b p-4">
+            <h4 class="text-lg font-semibold">Formas de pagamento</h4>
+          </div>
+          <div class="p-4 flex flex-col gap-2">
+            <% for gateway in gateways %>
+            <button
+              type="button"
+              data-payment-method="<%= gateway.name %>"
+              data-require-document="<%= gateway.require_document %>"
+              class="text-start bg-muted border flex items-center p-2 rounded-cc space-x-3 cursor-pointer ring-primary ring-offset-background transition-shadow data-[selected=true]:ring-2"
+            >
+              <div class="flex items-center space-x-3">
+                <div class="size-10 border rounded-cc flex items-center justify-center bg-background">
+                  <img src="<%= '/public/gateway-icons/icon-' | cdn %><%= gateway.name | downcase %>.svg" alt="<%= gateway.name %>" class="size-6" />
+                </div>
+                <div>
+                  <div class="flex gap-2 mb-0.5">
+                    <div class="text-sm font-medium"><%= gateway.display %></div>
+                    <% if gateway.name == "PIX" %>
+                      <div class="inline-flex items-center py-0.5 font-medium transition-colors bg-emerald-500/10 text-emerald-500 gap-1 px-1.5 rounded-full border border-emerald-500/30 text-[0.65rem]">
+                        <i data-lucide="zap" class="size-3.5"></i>
+                        Mais rápido
+                      </div>
+                    <% endif %>
+                    <% if gateway.name == "PAYPAL" or gateway.name == "STRIPE" %>
+                      <div class="inline-flex items-center py-0.5 font-medium transition-colors bg-indigo-500/10 text-indigo-400 gap-1 px-1.5 rounded-full border border-indigo-500/30 text-[0.65rem]">
+                        <i data-lucide="credit-card" class="size-3.5"></i>
+                        Crédito e débito
+                      </div>
+                    <% endif %>
+                  </div>
+                  <p class="text-xs text-muted-foreground">Aprovação imediata</p>
+                </div>
+              </div>
+            </button>
+            <% endfor %>
+          </div>
+        </div>
+        <div class="bg-muted rounded-cc border h-fit backdrop-blur-sm">
+          <div class="border-b p-4">
+            <h4 class="font-semibold text-lg">Informações de contato</h4>
+          </div>
+          <div class="p-4 space-y-2" id="personal-info">
+            <% if discord.enabled %>
+              <input value="<%= user.discord_id %>" type="text" name="client_discord" class="w-full h-10" hidden />
+
+              <button 
+                id="discord-login" 
+                class="btn-primary h-10 mb-4 font-medium bg-[#5865F2] hover:bg-[#5865F2]/80 w-full text-foreground"
+                type="button"
+                onclick="CentralCart.requestDiscord('/checkout')"
+              >
+                <% if user.discord_id %>
+                  <img src="<%= user.avatar %>" alt="Discord" class="size-6 rounded-full" />
+                  <span><%= user.name %></span>
+                <% else %>
+                  <svg class="size-5" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.1.1 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.1 16.1 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02M8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12m6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12" />
+                  </svg>
+
+                  Entrar com o Discord
+                  <% if discord.optional %>
+                    (opcional)
+                  <% endif %>
+                <% endif %>
+              </button>
+            <% endif %>
+
+            <input type="text" name="client_name" placeholder="Nome completo" class="w-full h-10" />
+            <input type="text" name="client_email" placeholder="Email" class="w-full h-10" />
+            <input 
+              type="text" 
+              name="client_document" 
+              placeholder="CPF" 
+              class="hidden w-full h-10" 
+              data-required="<% if store.require_document %>true<% else %>false<% endif %>"
+            />
+
+            <% if store.require_phone %>
+              <input type="text" name="client_phone" placeholder="Telefone" class="w-full h-10" />
+            <% endif %>
+          </div>
+
+          <div id="checkout_fields" class="p-4 space-y-2 hidden"></div>
+        </div>
+
+        <div>
+          <div class="flex gap-2 items-center text-sm">
+            <input id="terms-checkbox" type="checkbox" class="accent-primary appearance-auto" />
+            <label for="terms-checkbox" class="text-muted-foreground">
+              Eu aceito os 
+              <a href="/terms" target="_blank" class="cursor-pointer text-foreground font-medium hover:underline">termos e condições</a>
+              desta compra. 
+            </label>
+          </div>
+  
+           <button
+             id="pay-button"
+             class="mt-1 btn-primary h-14 px-8 text-lg w-full"
+             type="submit" 
+           >
+             <span>Pagar</span>
+             <span id="pay-button-price"><%= 0 | format_price %></span>
+           </button>
+        </div>
+      </div>
+      <div class="bg-muted rounded-cc border h-fit backdrop-blur-sm">
+        <div class="border-b p-4 flex items-center justify-between">
+          <h4 class="font-semibold text-lg">Resumo do pedido</h4>
+          
+          <div class="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 rounded-full px-2 py-1 text-xs font-medium">
+            <i data-lucide="lock" class="size-4"></i> Pagamento seguro
+          </div>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="space-y-4" id="packages-list">
+            <div id="empty-packages" class="text-sm text-muted-foreground">Seu carrinho está vazio.</div>
+          </div>
+          <div data-orientation="horizontal" role="none" class="shrink-0 bg-border h-[1px] w-full"></div>
+          <div id="coupon">
+            <div class="flex gap-3 h-10">
+              <input class="w-full h-full" placeholder="Digite seu cupom de desconto" />
+              <button
+                class="btn-primary h-full px-5 group"
+                type="button"
+                data-state="apply"
+              >
+                <i data-lucide="ticket" class="size-5"></i>
+                <span class="group-data-[state=apply]:block group-data-[state=remove]:hidden">Aplicar</span>
+                <span class="group-data-[state=apply]:hidden group-data-[state=remove]:block">Remover</span>
+              </button>
+            </div>
+            <span class="text-red-500 text-sm" id="coupon-error"></span>
+          </div>
+          <div class="bg-border h-[1px] w-full"></div>
+          <ul class="space-y-2 p-3 bg-white/[1%] rounded-md border backdrop-blur-sm shadow" id="pricing">
+            <li class="flex items-center justify-between text-sm">
+              <span>Subtotal</span>
+              <span class="subtotal-value"><%= 0 | format_price %></span>
+            </li>
+            <li class="flex items-center justify-between text-sm">
+              <span>Descontos</span>
+              <span class="discount-value"><%= 0 | format_price %></span>
+            </li>
+            <li class="flex items-center justify-between text-base font-semibold">
+              <span>Total</span>
+              <span class="total-value"><%= 0 | format_price %></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function getCheckoutItemsRender(pkgs) {
+    const html = pkgs
+      .map((package) => `<% render 'components/checkout-item' %>`)
+      .join('');
+
+    return html;
+  }
+</script>
+
+<script>
+  function getCheckoutFieldsRender(list) {
+    const container = document.getElementById('checkout_fields');
+    return (Array.isArray(list) ? list : [])
+      .map((field) => `<% render 'components/custom-field', placeholder_mode: true %>`)
+      .join('');
+  }
+</script>

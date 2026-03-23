@@ -1,0 +1,95 @@
+<a href="/package/<%= package.slug %>" class="h-full flex flex-col package group rounded-[0.7rem] overflow-hidden
+  ring-offset-4 ring-offset-background border-2 shadow border-white/10 bg-white/[1%] backdrop-blur-sm hover:border-primary transition-all 
+  <% if is_similar_preview %> hover:scale-[98%] <% else %> hover:scale-[102%] <% endif %>">
+  <div class="overflow-hidden relative border-b-2 border-white/10">
+    <% if package.stock.available==false %>
+      <p
+        class="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 z-10 font-bold text-sm lg:text-xl text-white whitespace-nowrap">
+        ESTOQUE ESGOTADO</p>
+      <% endif %>
+        <!--
+    <img 
+      class="transition object-cover w-full
+      <% if config.fixed_aspect_ratio == true %>aspect-video<% endif %>
+      <% if is_similar_preview %>group-hover:scale-105<% endif %> 
+      <% if package.stock.available == false %>blur-sm opacity-80<% endif %>"
+      src="<% if package.image %><%= package.image %><% else %><%= 'public/assets/templates/KOPY/no-image.png' | cdn %><% endif %>" 
+      alt="<%= package.name %>"
+      loading="lazy"
+    />
+  -->
+
+        <% assign img=package.image | default: package.thumbnail | default: package.banner %>
+
+          <div
+            class="<% if config.fixed_aspect_ratio == true %>aspect-video<% else %>aspect-[4/3]<% endif %> w-full bg-muted rounded-t-[0.6rem] overflow-hidden">
+            <% if img %>
+              <img src="<%= img %>" alt="<%= package.name %>" loading="lazy" class="w-full h-full object-cover transition duration-300
+             <% if is_similar_preview %>group-hover:scale-105<% endif %>
+             <% if package.stock.available == false %>blur-sm opacity-80<% endif %>" />
+              <% else %>
+                <img src="<%= 'public/assets/templates/KOPY/no-image.png' | cdn %>" alt="Sem imagem" loading="lazy"
+                  class="w-full h-full object-cover" />
+                <% endif %>
+          </div>
+
+  </div>
+
+  <div class="p-2 sm:p-3 flex flex-col h-full flex-1">
+    <% assign pix_gateway=gateways | where: "name" , "PIX" | first %>
+
+      <p class="text-xs sm:text-base font-medium line-clamp-2 leading-none mb-2">
+        <%= package.name %>
+      </p>
+
+      <div class="mt-auto mb-2.5 flex justify-between">
+        <div>
+
+          <% if package.pricing.compare_at %>
+            <div class="flex gap-2 items-center">
+              <p class="text-xs sm:text-sm leading-none line-through text-muted-foreground">
+                <%= package.pricing.compare_at | format_price %>
+              </p>
+
+              <div class="h-5 rounded-md text-xs bg-primary/10 px-1 text-primary border border-primary/20 
+              inline-flex gap-1 items-center whitespace-nowrap">
+                <i data-lucide="trending-down" class="size-3.5 sm:size-4"></i>
+                <span class="text-xs font-semibold">
+                  <span class="sm:sr-only">-</span>
+                  <%= package.pricing.percent_discount | abs | round %>%
+                    <span class="max-sm:sr-only">OFF</span>
+                </span>
+              </div>
+            </div>
+            <% endif %>
+
+              <p class="text-sm sm:text-lg font-bold">
+                <% assign price=package.pricing.min | default: package.pricing.price %>
+                  <%= price | format_price %>
+                    <% if package.variations.size> 0 %>+<% endif %>
+              </p>
+
+              <% if pix_gateway %>
+                <p class="text-xs sm:text-sm text-muted-foreground">À vista no Pix</p>
+                <% endif %>
+        </div>
+
+        <div class="flex items-center gap-1 sm:gap-2">
+          <% if pix_gateway %>
+            <div class="size-6 sm:size-8 bg-[#32bcad26] border border-[#32bcad4d] rounded-md p-1">
+              <img src="<%= 'public/gateway-icons/icon-pix.svg' | cdn %>" alt="PIX" class="w-full">
+
+            </div>
+            <% endif %>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 mt-auto">
+        <button class="text-xs sm:text-sm h-8 sm:h-10 px-3 w-full rounded sm:rounded-md font-semibold 
+        flex gap-2 whitespace-nowrap btn-primary">
+          <i data-lucide="shopping-basket" class="w-5 h-5"></i>
+          Comprar agora
+        </button>
+      </div>
+  </div>
+</a>

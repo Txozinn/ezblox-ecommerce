@@ -1,0 +1,63 @@
+<div class="mt-auto relative">
+  <div class="absolute top-[-300px] left-0 w-full pointer-events-none">
+    <div class="footer-bg"></div>
+  </div>
+
+  <!-- Visual padronizado com o cabeçalho -->
+  <footer class="bg-background text-white z-10 relative overflow-hidden">
+    <div class="py-8 border-t border-white/10">
+      <div class="container grid gap-8 md:grid-cols-3 items-start">
+        <!-- Identidade -->
+        <div class="space-y-3">
+          <a href="/" class="w-fit flex items-center gap-2">
+            <% if theme.logo %>
+              <img src="<%= theme.logo %>" class="w-[50px] h-[50px] object-contain" alt="<%= store.name %>" />
+              <% endif %>
+                <h2 class="text-lg font-bold text-white">
+                  <%= store.name %>
+                </h2>
+          </a>
+          <p class="text-sm leading-relaxed text-white/80">
+            <%= theme.description | default: "Produtos digitais com segurança e agilidade." %>
+          </p>
+          <p class="text-xs text-white/70">
+            <strong>CNPJ:</strong>
+            <%= store.business.cnpj %><br>
+              <strong>Razão Social:</strong>
+              <%= store.business.corporate_name %>
+          </p>
+        </div>
+
+        <!-- Institucional -->
+        <div>
+          <h3 class="text-white font-medium mb-3">Institucional</h3>
+          <ul class="space-y-2 text-sm">
+            <li><a href="/sobre-nos" class="hover:underline">Sobre Nós</a></li>
+            <li><a href="/faq" class="hover:underline">FAQ</a></li>
+            <li><a href="/terms" class="hover:underline">Termos e condições</a></li>
+          </ul>
+        </div>
+
+        <!-- Contato -->
+        <div>
+          <h3 class="text-white font-medium mb-3">Contato</h3>
+          <ul class="space-y-2 text-sm">
+            <li><a href="mailto:<%= store.business.email %>" class="hover:underline">
+                <%= store.business.email %>
+              </a></li>
+            <% if store.business.phone !=blank %>
+              <li><span>
+                  <%= store.business.phone %>
+                </span></li>
+              <% endif %>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Rodapé final (sem links redundantes) -->
+      <div class="container mt-8 pt-4 border-t border-white/10 flex items-center justify-center text-xs text-white/80">
+        <span>© <%= store.name %>. Todos os direitos reservados.</span>
+      </div>
+    </div>
+  </footer>
+</div>

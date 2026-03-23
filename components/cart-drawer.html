@@ -1,0 +1,20 @@
+<div id="cart-drawer" class="w-screen h-screen flex items-center justify-end z-50 fixed top-0 left-0 group hidden" data-state="closed">
+  <div class="h-full w-full lg:w-[450px] p-5 flex flex-col bg-background border-l">
+    <div class="flex items-center justify-between mb-4">
+      <h4 class="text-lg font-semibold">Carrinho</h4>
+      <button onclick="closeCart()">
+        <i data-lucide="x" class="text-muted-foreground hover:text-foreground transition-colors size-5"></i>
+      </button>
+    </div>
+    <div class="space-y-3 h-full flex flex-col" id="cart-drawer-wrapper"></div>
+    <div class="mt-auto">
+      <div class="bg-muted w-full px-3 h-12 items-center rounded-cc flex justify-between mb-3" id="cart-pricing">
+        <p class="font-normal text-muted-foreground">Valor total:</p>
+        <span class="font-semibold"><%= 0 | format_price %></span>
+      </div>
+      <a href="/checkout" class="btn-primary text-base h-10">
+        Ir para a compra
+      </a>
+    </div>
+  </div>
+</div>

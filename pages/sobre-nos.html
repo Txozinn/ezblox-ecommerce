@@ -1,0 +1,29 @@
+<% layout "layouts/layout", page_title: 'Sobre Nós' %>
+
+<section class="container py-10 max-w-screen-lg">
+  <div class="mb-12 w-fit">
+    <h5 class="text-sm font-semibold tracking-widest uppercase leading-none text-primary"><%= store.name %></h5>
+    <h1 class="text-3xl font-bold leading-none">Sobre Nós</h1>
+  </div>
+
+  <div class="bg-muted backdrop-blur-sm rounded-cc border p-6 space-y-6">
+    <p>Somos a <strong><%= store.name %></strong>, apaixonados por experiências digitais. Nosso foco é entregar produtos para Roblox com segurança, velocidade e suporte humano.</p>
+
+    <h2 class="text-xl font-semibold">Nossa missão</h2>
+    <p>Facilitar o acesso a produtos digitais de qualidade, com atendimento rápido e transparente.</p>
+
+    <h2 class="text-xl font-semibold">Por que escolher a gente?</h2>
+    <ul class="list-disc pl-5 space-y-1">
+      <li>Entrega imediata (quando aplicável);</li>
+      <li>Pagamento via PIX, cartão e carteiras digitais (quando disponíveis);</li>
+      <li>Suporte dedicado;</li>
+      <li>Garantia de satisfação.</li>
+    </ul>
+
+    <h2 class="text-xl font-semibold">Dados da empresa</h2>
+    <p>
+      <strong>CNPJ:</strong> <%= store.business.cnpj %><br/>
+      <strong>Razão Social:</strong> <%= store.business.corporate_name %>
+    </p>
+  </div>
+</section>

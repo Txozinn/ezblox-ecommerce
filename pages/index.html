@@ -1,0 +1,347 @@
+<% layout "layouts/layout" , page_title: 'Home' %>
+
+  <% assign hero_image=config.hero_banner %>
+    <% assign hide_headline=config.headline==blank and config.sub_headline==blank %>
+
+      <!-- HERO — full-bleed, extends behind sticky navbar -->
+      <section id="hero-section" class="relative w-full -mt-12 sm:-mt-14 overflow-hidden">
+        <div
+          class="relative min-h-[calc(30vh+3rem)] sm:min-h-[calc(35vh+3.5rem)] lg:min-h-[calc(40vh+3.5rem)] flex items-center">
+          <% if hero_image %>
+            <img id="hero-img" src="<%= hero_image %>" alt="" aria-hidden="true"
+              class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />
+            <% else %>
+              <div class="absolute inset-0 bg-gradient-to-br from-[#0a0e17] via-[#111827] to-[#1e1b4b]"></div>
+              <% endif %>
+                <!-- Overlay suave centralizado -->
+                <div class="absolute inset-0 bg-black/30"></div>
+                <% unless hide_headline %>
+                  <div
+                    class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 -mt-20 sm:-mt-32 pb-8 sm:pb-12 flex flex-col items-center text-center">
+                    <!-- Headline comentada (desabilitada a pedido) -->
+                    <!-- <% assign headline = config.headline | default: store.name %>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold italic leading-tight drop-shadow-lg bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent" data-slide-title="<%= headline %>"></h1> -->
+                    <!-- Tagline -->
+                    <p class="text-lg sm:text-xl lg:text-2xl text-white font-bold drop-shadow-lg"
+                      data-slide-title="Contas, Itens & Robux 🎯 Tudo num clique!"></p>
+                    <!-- CTA vibrante -->
+                    <a href="#categories"
+                      class="mt-4 sm:mt-5 inline-flex items-center gap-2 text-white font-bold rounded-full px-8 py-3 text-sm sm:text-base shadow-lg shadow-purple-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-105"
+                      style="background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);"><i data-lucide="rocket"
+                        class="w-4 h-4 sm:w-5 sm:h-5"></i> <span data-slide-label="Explorar Agora 🚀"></span></a>
+                  </div>
+        </div>
+        <% endunless %>
+          </div>
+          <!-- Transição suave: gradiente dinâmico que acompanha a cor do banner -->
+          <div id="hero-bottom-fade" class="w-full h-12 sm:h-16"
+            style="background:linear-gradient(to bottom, rgba(44,47,51,0.6), rgb(var(--background)));"></div>
+      </section>
+
+      <!-- Script: amostra cor da BASE do banner e aplica na faixa de transição -->
+      <script>
+        (function () {
+          var fade = document.getElementById('hero-bottom-fade');
+          var heroImg = document.getElementById('hero-img');
+          if (!fade || !heroImg) return;
+
+          function sampleBottom() {
+            try {
+              var c = document.createElement('canvas');
+              var ctx = c.getContext('2d');
+              var nw = heroImg.naturalWidth, nh = heroImg.naturalHeight;
+              var sw = Math.min(nw, 200);
+              var stripH = Math.round(nh * 0.12);
+              var sy = nh - stripH;
+              c.width = sw; c.height = stripH;
+              ctx.drawImage(heroImg, 0, sy, nw, stripH, 0, 0, sw, stripH);
+              var data = ctx.getImageData(0, 0, sw, stripH).data;
+              var r = 0, g = 0, b = 0, count = 0;
+              for (var i = 0; i < data.length; i += 16) {
+                r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+              }
+              r = Math.round(r / count); g = Math.round(g / count); b = Math.round(b / count);
+              fade.style.background = 'linear-gradient(to bottom, rgba(' + r + ',' + g + ',' + b + ',0.7), rgb(var(--background)))';
+            } catch (e) { /* CORS: mantém fallback */ }
+          }
+
+          if (heroImg.complete && heroImg.naturalWidth > 0) { sampleBottom(); }
+          else { heroImg.addEventListener('load', sampleBottom); }
+        })();
+      </script>
+
+      <div class="space-y-8 pb-12">
+        <!-- CARROSSEL — Product Showcase style -->
+        <section class="container-wide">
+          <h2 class="mb-4 font-extrabold text-2xl sm:text-3xl"><span
+              class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">✨
+              Destaques</span></h2>
+
+          <% assign local_carousel_pairs="
+https://cdn.centralcart.com.br/stores/13070/categories/084803f8-77bd-430a-b759-c9198f5277af.png|https://ezblox.com.br/category/esok-sekolah?parent=steal-a-brainrot|Esok|https://ezblox.com.br/package/esok-default||
+https://cdn.centralcart.com.br/stores/13070/categories/c11c7bfa-38a0-4f99-8476-ef64d5a6f7d5.webp|https://ezblox.com.br/category/los-combinasionas?parent=steal-a-brainrot|Los Comb||
+https://cdn.centralcart.com.br/stores/13070/categories/6615f3e5-929d-4f2d-aaf3-065cf4201e72.webp|https://ezblox.com.br/category/chicleteira-bicicleteira?parent=steal-a-brainrot|Chicleteira Bicicleteira||
+https://cdn.centralcart.com.br/stores/13070/categories/8dd2c389-f087-47d6-a8df-043eb770b345.webp|https://ezblox.com.br/category/los-bros?parent=steal-a-brainrot|Los Bros||
+https://cdn.centralcart.com.br/stores/13070/categories/fb1f44e5-33f1-4eb2-98bb-2f967657058a.png|https://ezblox.com.br/category/los-mobilis?parent=steal-a-brainrot|Los Mobilis||
+https://cdn.centralcart.com.br/stores/13070/categories/9a179bdd-b84d-4356-a855-cb806c9edf6f.webp|https://ezblox.com.br/category/garama-and-madundung?parent=steal-a-brainrot|Garama
+" | strip %>
+
+            <% assign pairs_source=config.home_carousel_pairs | default: local_carousel_pairs %>
+              <% assign pair_items=pairs_source | split: "||" %>
+
+                <% assign slide_count=0 %>
+                  <% for item in pair_items %>
+                    <% assign parts=item | strip | split: "|" %>
+                      <% assign img=parts[0] | strip %>
+                        <% if img !=blank %>
+                          <% assign slide_count=slide_count | plus: 1 %>
+                            <% endif %>
+                              <% endfor %>
+
+                                <% if slide_count==0 %>
+                                  <% assign
+                                    pair_items="https://picsum.photos/seed/ezblox-1/1200/600|#|Banner 1 || https://picsum.photos/seed/ezblox-2/1200/600|#|Banner 2"
+                                    | strip | split: "||" %>
+                                    <% assign slide_count=2 %>
+                                      <% endif %>
+
+                                        <div class="relative lg:max-w-5xl lg:mx-auto">
+                                          <div id="home-carousel" class="keen-slider" data-count="<%= slide_count %>">
+                                            <% for item in pair_items %>
+                                              <% assign parts=item | strip | split: "|" %>
+                                                <% assign img=parts[0] | strip %>
+                                                  <% assign href=parts[1] | default: "#" | strip %>
+                                                    <% assign title=parts[2] | default: "" | strip %>
+                                                      <% assign extra=parts[3] | default: "" | strip %>
+                                                        <% if title=="" %>
+                                                          <% assign path_last=href | split: "/" | last %>
+                                                            <% assign slug_only=path_last | split: "?" | first |
+                                                              replace: "-" , " " %>
+                                                              <% assign title=slug_only | capitalize %>
+                                                                <% endif %>
+                                                                  <% if img !=blank %>
+                                                                    <div class="keen-slider__slide">
+                                                                      <a href="<%= href %>"
+                                                                        class="group flex flex-col h-full rounded-xl border-2 border-white/10 bg-white/[0.03] backdrop-blur-sm overflow-hidden hover:border-primary/50 transition-all duration-300"
+                                                                        title="<%= title %>">
+                                                                        <div
+                                                                          class="relative aspect-[3/2] lg:aspect-[4/3] bg-black/20 overflow-hidden">
+                                                                          <img src="<%= img %>" alt="<%= title %>"
+                                                                            class="w-full h-full object-contain p-1.5 sm:p-2 transition duration-300 group-hover:scale-105"
+                                                                            loading="lazy" />
+                                                                        </div>
+                                                                        <div
+                                                                          class="flex flex-col flex-1 p-2 sm:p-3 gap-1">
+                                                                          <span
+                                                                            class="text-xs sm:text-sm font-semibold text-white line-clamp-1 leading-snug"
+                                                                            data-slide-title="<%= title %>"></span>
+                                                                          <span
+                                                                            class="text-green-400 font-bold text-xs sm:text-sm"
+                                                                            data-role="home-from-price"
+                                                                            data-slide-href="<%= href %>"
+                                                                            data-slide-extra="<%= extra %>">—</span>
+                                                                          <span
+                                                                            class="mt-auto w-full text-center text-[10px] sm:text-xs font-semibold py-1.5 rounded-md border border-white/15 bg-white/5 hover:bg-primary hover:border-primary transition-colors"
+                                                                            data-slide-label="Ver Detalhes"></span>
+                                                                        </div>
+                                                                      </a>
+                                                                    </div>
+                                                                    <% endif %>
+                                                                      <% endfor %>
+                                          </div>
+
+                                          <!-- Setas de nav sobre o carrossel -->
+                                          <button id="home-carousel-prev"
+                                            class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 w-10 h-10 rounded-full bg-black/60 backdrop-blur border border-white/10 text-white flex items-center justify-center hover:bg-primary transition-colors shadow-lg"
+                                            aria-label="Anterior"><i data-lucide="chevron-left"
+                                              class="w-5 h-5"></i></button>
+                                          <button id="home-carousel-next"
+                                            class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 w-10 h-10 rounded-full bg-black/60 backdrop-blur border border-white/10 text-white flex items-center justify-center hover:bg-primary transition-colors shadow-lg"
+                                            aria-label="Próximo"><i data-lucide="chevron-right"
+                                              class="w-5 h-5"></i></button>
+                                        </div>
+
+                                        <div class="mt-4 flex justify-center">
+                                          <div id="home-carousel-dots" class="flex gap-2"></div>
+                                        </div>
+
+                                        <script>
+                                          (function () {
+                                            /* --- Popula títulos e labels via data-attributes (formatter-safe) --- */
+                                            document.querySelectorAll('[data-slide-title]').forEach(function (el) {
+                                              el.textContent = el.getAttribute('data-slide-title');
+                                            });
+                                            document.querySelectorAll('[data-slide-label]').forEach(function (el) {
+                                              el.textContent = el.getAttribute('data-slide-label');
+                                            });
+
+                                            /* --- Busca de preços para o carrossel --- */
+                                            var targets = Array.prototype.slice.call(document.querySelectorAll('[data-role="home-from-price"]'));
+                                            if (!targets.length) return;
+
+                                            targets.forEach(function (el) { el.textContent = '—'; });
+
+                                            var cacheHTML = {};
+                                            var priceRx = /R\$\s*([\d\.\,]+)/;
+
+                                            function clean(s) { return (s || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+                                            function toRel(url) {
+                                              try { var u = new URL(url, location.origin); return u.pathname + (u.search || ''); }
+                                              catch (e) { return url; }
+                                            }
+
+                                            function parseBR(str) {
+                                              if (!str) return Infinity;
+                                              var s = str.replace('R$', '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.');
+                                              var n = parseFloat(s);
+                                              return isNaN(n) ? Infinity : n;
+                                            }
+
+                                            function fetchPage(url) {
+                                              var rel = toRel(url);
+                                              if (cacheHTML[rel]) return Promise.resolve(cacheHTML[rel]);
+                                              return fetch(rel, { credentials: 'same-origin' })
+                                                .then(function (r) { return r.ok ? r.text() : null; })
+                                                .then(function (html) { cacheHTML[rel] = html; return html; })
+                                                .catch(function () { return null; });
+                                            }
+
+                                            function getMinPriceFromCards(html) {
+                                              if (!html) return null;
+                                              var doc = new DOMParser().parseFromString(html, 'text/html');
+                                              var cards = Array.prototype.slice.call(doc.querySelectorAll('.package'));
+                                              if (!cards.length) return null;
+                                              var best = { v: Infinity, s: null };
+                                              cards.forEach(function (card) {
+                                                var node = card.querySelector('p.font-bold') || card.querySelector('[class*="font-bold"]');
+                                                var txt = node ? clean(node.textContent) : '';
+                                                var m = txt.match(priceRx);
+                                                if (m) {
+                                                  var v = parseBR(m[0]);
+                                                  if (v < best.v) { best = { v: v, s: m[0] }; }
+                                                }
+                                              });
+                                              return best.s;
+                                            }
+
+                                            function getAnyPriceFromPage(html) {
+                                              if (!html) return null;
+                                              var doc = new DOMParser().parseFromString(html, 'text/html');
+                                              var node = doc.querySelector('#package-price') ||
+                                                doc.querySelector('[data-role="price"]') ||
+                                                doc.querySelector('[itemprop="price"]') ||
+                                                doc.querySelector('.price') ||
+                                                doc.querySelector('p.font-bold') ||
+                                                doc.querySelector('[class*="font-bold"]');
+                                              if (node) {
+                                                var m = clean(node.textContent).match(priceRx);
+                                                if (m) return m[0];
+                                              }
+                                              return null;
+                                            }
+
+                                            function fetchPriceForSlide(el) {
+                                              var href = el.getAttribute('data-slide-href') || '';
+                                              var extra = (el.getAttribute('data-slide-extra') || '').trim();
+                                              var pathLast = href.split('/').pop() || '';
+                                              var catSlug = pathLast.split('?')[0].toLowerCase();
+
+                                              if (extra && (extra.indexOf('http') !== -1 || extra.indexOf('/package') !== -1)) {
+                                                return fetchPage(extra).then(function (html) {
+                                                  return getAnyPriceFromPage(html);
+                                                });
+                                              }
+
+                                              if (href && href !== '#') {
+                                                return fetchPage(href).then(function (catHTML) {
+                                                  if (!catHTML) return null;
+                                                  var catDoc = new DOMParser().parseFromString(catHTML, 'text/html');
+                                                  var subcatEls = Array.prototype.slice.call(catDoc.querySelectorAll('[data-subcat-price]'));
+                                                  if (subcatEls.length > 0) {
+                                                    var promises = subcatEls.map(function (scEl) {
+                                                      var scId = scEl.getAttribute('data-subcat-price');
+                                                      if (!scId) return Promise.resolve(null);
+                                                      var searchUrl = '/search?category_id=' + encodeURIComponent(scId) + '&package_list=true&limit=1000';
+                                                      return fetchPage(searchUrl).then(function (searchHTML) {
+                                                        return getMinPriceFromCards(searchHTML);
+                                                      });
+                                                    });
+                                                    return Promise.all(promises).then(function (prices) {
+                                                      var best = { v: Infinity, s: null };
+                                                      prices.forEach(function (p) {
+                                                        if (p) { var v = parseBR(p); if (v < best.v) { best = { v: v, s: p }; } }
+                                                      });
+                                                      return best.s;
+                                                    });
+                                                  }
+                                                  var directPrice = getMinPriceFromCards(catHTML);
+                                                  if (directPrice) return directPrice;
+                                                  return getAnyPriceFromPage(catHTML);
+                                                });
+                                              }
+
+                                              if (catSlug) {
+                                                return fetchPage('/package/' + catSlug + '-default').then(function (html) {
+                                                  return getAnyPriceFromPage(html);
+                                                });
+                                              }
+
+                                              return Promise.resolve(null);
+                                            }
+
+                                            targets.forEach(function (el) {
+                                              fetchPriceForSlide(el)
+                                                .then(function (price) { el.textContent = price || '—'; })
+                                                .catch(function () { el.textContent = '—'; });
+                                            });
+                                          })();
+                                        </script>
+        </section>
+
+        <!-- CATEGORIAS -->
+        <% if categories.size> 0 %>
+          <section id="categories" class="container-wide pt-6" aria-label="Categorias">
+            <h2 class="mb-4 font-bold text-2xl">Categorias</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+              <% for category in categories %>
+                <a href="/category/<%= category.slug %>" class="group block" title="<%= category.name %>">
+                  <div class="relative rounded-xl overflow-hidden border bg-muted glow shine-wrap">
+                    <% assign img=category.image | default: category.banner | default: category.cover | default:
+                      category.thumbnail | default: category.photo %>
+                      <% if img %>
+                        <img src="<%= img %>" alt="<%= category.name %>" loading="lazy"
+                          class="w-full aspect-[4/3] object-cover group-hover:scale-[1.03] transition duration-300" />
+                        <% else %>
+                          <div class="w-full aspect-[4/3] bg-black/10"></div>
+                          <% endif %>
+                            <% if category.name=="Plants vs Brainrots" or category.name=="Grow a Garden" or
+                              category.name=="99 Nights" %>
+                              <div class="pointer-events-none absolute top-0 right-0 z-10 w-24 sm:w-28 aspect-square">
+                                <div class="absolute top-3 left-1/2 -translate-x-1/2 rotate-45 w-[160%]">
+                                  <div
+                                    class="bg-primary text-primary-foreground text-[10px] sm:text-xs font-semibold py-1 shadow-md text-center">
+                                    Em breve</div>
+                                </div>
+                              </div>
+                              <% endif %>
+                  </div>
+                  <p class="mt-2 text-center text-sm font-medium text-foreground/90">
+                    <%= category.name %>
+                  </p>
+                </a>
+                <% endfor %>
+            </div>
+          </section>
+          <% endif %>
+
+            <% include "components/steps-how-it-works.html" %>
+              <% include "components/contact-panel.html" %>
+
+                <section class="container py-10">
+                  <div class="grid gap-8 lg:grid-cols-2 items-start">
+                    <% include "components/mini-faq.html" %>
+                      <% include "components/leaderboard.html" %>
+                  </div>
+                </section>
+      </div>

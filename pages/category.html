@@ -1,0 +1,144 @@
+<% layout "layouts/layout", page_title: category.name %>
+
+<% assign sub_categories = category.sub_categories | where_exp: "sc", "sc.id != category.id" %>
+<% assign has_children  = sub_categories and sub_categories.size > 0 %>
+
+<div class="container py-12">
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center gap-4">
+      <!-- Voltar:
+           - Se for CATEGORIA (com subcategorias)  -> Home
+           - Se for SUBCATEGORIA (folha)           -> Categoria-mãe (sessionStorage/?parent) -->
+      <button type="button"
+        class="w-9 h-9 flex items-center justify-center rounded-lg border bg-background hover:bg-muted transition"
+        onclick="(function(){
+          try{
+            var isParent = <% if has_children %>true<% else %>false<% endif %>;
+            if(isParent){
+              sessionStorage.removeItem('last_category');
+              location.assign('/');
+              return;
+            }
+            var parent = sessionStorage.getItem('last_category');
+            if(!parent){
+              var u = new URL(location.href);
+              parent = u.searchParams.get('parent');
+            }
+            if(parent){
+              location.assign('/category/' + parent);
+              return;
+            }
+            if(document.referrer){
+              var r = new URL(document.referrer);
+              if(r.origin === location.origin && r.pathname.startsWith('/category/')){
+                history.back(); return;
+              }
+            }
+          }catch(e){}
+          location.assign('/');
+        })()"
+        aria-label="Voltar">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+
+      <h3 class="text-2xl font-bold"><%= category.name %></h3>
+    </div>
+
+    <% if category.description %>
+      <p class="text-white/70"><%= category.description %></p>
+    <% endif %>
+
+    <% if category.banner %>
+      <img
+        alt="<%= category.name %>"
+        src="<%= category.banner %>"
+        loading="lazy"
+        class="mt-2 rounded-lg object-cover w-full aspect-[6/2] md:aspect-[14/3]"
+      />
+    <% endif %>
+  </div>
+
+  <% if has_children %>
+    <!-- CATEGORIA com subcategorias: mostra apenas os cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mt-6">
+      <% for sub in sub_categories %>
+        <% render "components/subcategory-card", category: sub, parent_slug: category.slug %>
+      <% endfor %>
+    </div>
+
+    <!-- Salva o slug desta categoria como 'pai' (para quando entrar nas subcategorias) -->
+    <script>
+      try{ sessionStorage.setItem('last_category', '<%= category.slug %>'); }catch(e){}
+    </script>
+
+    <!-- Preenche “A partir de:” nas subcategorias -->
+    <script>
+      (function () {
+        const els = document.querySelectorAll('[data-subcat-price]');
+        if (!els.length) return;
+
+        const cache = {};
+        const parseNumber = (txt) => {
+          const m = (txt || '').match(/(\d{1,3}(\.\d{3})*|\d+),\d{2}/);
+          if (!m) return null;
+          return parseFloat(m[0].replace(/\./g,'').replace(',','.'));
+        };
+        const extractPrice = (node) => {
+          const p = node.querySelector('p.font-bold') || node.querySelector('p[class*="font-bold"]');
+          if (p) return p.textContent && p.textContent.trim();
+          const m2 = node.textContent.match(/R\$\s*\d[\d\.\,]*/);
+          return m2 ? m2[0] : null;
+        };
+        const loadPrice = async (id, label) => {
+          if (cache[id]) return cache[id];
+          try {
+            const html = await fetch(`/search?category_id=${id}&package_list=true&limit=1000`).then(r => r.text());
+            const div  = document.createElement('div'); div.innerHTML = html;
+            const cards = Array.from(div.querySelectorAll('.package'));
+            let chosen  = cards.find(c => c.textContent.toLowerCase().includes((label||'default').toLowerCase()));
+            let priceTxt = chosen ? extractPrice(chosen) : null;
+            if (!priceTxt) {
+              const prices = cards.map(c => extractPrice(c)).filter(Boolean);
+              let min = null, minTxt = null;
+              prices.forEach(t => { const v = parseNumber(t); if (v != null && (min == null || v < min)) { min = v; minTxt = t; } });
+              priceTxt = minTxt || (prices[0] || null);
+            }
+            cache[id] = priceTxt || '—';
+            return cache[id];
+          } catch(e) { cache[id] = '—'; return cache[id]; }
+        };
+        const io = new IntersectionObserver(async (entries) => {
+          for (const entry of entries) if (entry.isIntersecting) {
+            const el = entry.target; io.unobserve(el);
+            const id    = el.getAttribute('data-subcat-price');
+            const label = el.getAttribute('data-default-label') || 'Default';
+            const txt   = await loadPrice(id, label);
+            el.textContent = txt || '—';
+          }
+        }, { threshold: 0.2 });
+        els.forEach(el => io.observe(el));
+      })();
+    </script>
+
+  <% else %>
+    <!-- SUBCATEGORIA (folha): loader JS garante imagens/preços corretos -->
+    <div class="min-h-[300px] mt-6">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 package-list"
+        data-category-id="<%= category.id %>">
+        <% for i in (1..8) %>
+          <div class="rounded-xl border-2 border-white/10 h-[280px] bg-white/[0.02] animate-pulse"></div>
+        <% endfor %>
+      </div>
+    </div>
+
+    <!-- Se entrou com ?parent=, persiste no sessionStorage para o botão Voltar -->
+    <script>
+      try{
+        var u = new URL(location.href);
+        var parent = u.searchParams.get('parent');
+        if(parent){ sessionStorage.setItem('last_category', parent); }
+      }catch(e){}
+    </script>
+  <% endif %>
+</div>

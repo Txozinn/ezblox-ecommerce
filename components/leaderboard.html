@@ -1,0 +1,94 @@
+<section id="leaderboard" class="w-full">
+  <div class="mb-6 flex items-end justify-between gap-4">
+    <div class="w-fit">
+      <h2 class="text-2xl sm:text-3xl font-bold leading-none">Hall da Fama — Top compradores</h2>
+      <p id="lb-period" class="text-sm text-foreground/70 mt-1">Carregando período…</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button data-lb-range="month" class="lb-chip active">Mês atual</button>
+      <button data-lb-range="30d" class="lb-chip">Últimos 30 dias</button>
+    </div>
+  </div>
+
+  <div id="lb-list" class="bg-muted rounded-cc border divide-y">
+    <% for i in (1..5) %>
+      <div class="grid grid-cols-[40px_1fr_auto] items-center gap-3 p-3 animate-pulse">
+        <div class="w-8 h-8 rounded-full bg-foreground/10"></div>
+        <div>
+          <div class="h-4 w-40 bg-foreground/10 rounded mb-1"></div>
+          <div class="h-3 w-24 bg-foreground/10 rounded"></div>
+        </div>
+        <div class="h-4 w-16 bg-foreground/10 rounded"></div>
+      </div>
+    <% endfor %>
+  </div>
+
+  <p id="lb-empty" class="hidden text-sm text-foreground/70 mt-4">Sem dados para o período selecionado.</p>
+
+  <style>
+    .lb-chip { @apply text-xs sm:text-sm rounded-cc border px-3 h-8 inline-flex items-center justify-center hover:bg-foreground/5; }
+    .lb-chip.active { @apply bg-white text-[#0B0E14]; }
+    .lb-rank  { @apply size-8 rounded-full grid place-items-center font-bold text-xs bg-white text-[#0B0E14]; }
+    .lb-item  { @apply grid grid-cols-[40px_1fr_auto] items-center gap-3 p-3; }
+    .lb-name  { @apply font-semibold; }
+    .lb-sub   { @apply text-xs text-foreground/70; }
+    .lb-spent { @apply font-semibold; }
+  </style>
+
+  <script>
+    (function(){
+      const list = document.getElementById('lb-list');
+      const empty = document.getElementById('lb-empty');
+      const periodLabel = document.getElementById('lb-period');
+      const chips = document.querySelectorAll('[data-lb-range]');
+
+      // coloque sua URL da Vercel no painel de config da loja se preferir
+      const ENDPOINT = '<%= config.leaderboard_endpoint | default: "https://SEUAPP.vercel.app/api/leaderboard" %>';
+
+      const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString('pt-BR'); } catch { return iso; } };
+      const moneyBR = (v) => typeof v === 'string' ? v : (typeof v === 'number'
+        ? v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : '—');
+
+      function setActive(range){ chips.forEach(b => b.classList.toggle('active', b.dataset.lbRange === range)); }
+
+      async function load(range='month') {
+        setActive(range);
+        empty.classList.add('hidden');
+        list.classList.add('animate-pulse');
+        list.innerHTML = '';
+
+        try {
+          const r = await fetch(`${ENDPOINT}?period=${encodeURIComponent(range)}&limit=5`, { mode: 'cors' });
+          if (!r.ok) throw new Error('HTTP '+r.status);
+          const data = await r.json();
+
+          periodLabel.textContent = `Período: ${fmtDate(data.from)} — ${fmtDate(data.to)}`;
+          const items = Array.isArray(data.data) ? data.data.slice(0,5) : [];
+          if (!items.length) { empty.classList.remove('hidden'); list.classList.remove('animate-pulse'); return; }
+
+          items.forEach((it, idx) => {
+            const row   = document.createElement('div'); row.className = 'lb-item';
+            const rank  = document.createElement('div'); rank.className = 'lb-rank'; rank.textContent = (idx+1);
+            const center= document.createElement('div');
+            const name  = document.createElement('div'); name.className='lb-name'; name.textContent = it.username || 'Cliente';
+            const sub   = document.createElement('div'); sub.className='lb-sub';
+            sub.textContent = (it.identifier ? `ID: ${it.identifier} • ` : '') + `${it.purchases||0} compra(s)`;
+            center.appendChild(name); center.appendChild(sub);
+            const spent = document.createElement('div'); spent.className='lb-spent'; spent.textContent = moneyBR(it.spent);
+            row.appendChild(rank); row.appendChild(center); row.appendChild(spent); list.appendChild(row);
+          });
+
+        } catch(e) {
+          periodLabel.textContent = 'Não foi possível carregar o ranking agora.';
+          empty.classList.remove('hidden');
+          console.warn('leaderboard', e);
+        } finally {
+          list.classList.remove('animate-pulse');
+        }
+      }
+
+      chips.forEach(b => b.addEventListener('click', () => load(b.dataset.lbRange)));
+      load('month');
+    })();
+  </script>
+</section>

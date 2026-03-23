@@ -1,0 +1,24 @@
+<% assign src    = include.src %>
+<% assign alt    = include.alt   | default: '' %>
+<% assign klass  = include.class | default: '' %>
+<% assign aspect = include.aspect| default: '' %>
+<% assign poster = include.poster| default: '' %>
+
+<% assign clean  = src | split:'?' | first %>
+<% assign ext    = clean | split:'.' | last | downcase %>
+
+<% if ext == 'mp4' or ext == 'webm' %>
+  <video
+    <% if include.autoplay != false %>autoplay loop muted playsinline<% endif %>
+    preload="metadata"
+    class="<%= aspect %> <%= klass %>"
+    <% if poster %>poster="<%= poster %>"<% endif %>>
+    <source src="<%= src %>" type="video/<%= ext %>">
+  </video>
+<% else %>
+  <img
+    src="<%= src %>"
+    alt="<%= alt %>"
+    loading="lazy" decoding="async"
+    class="<%= klass %> <%= aspect %>">
+<% endif %>

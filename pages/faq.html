@@ -1,0 +1,35 @@
+<% layout "layouts/layout", page_title: 'FAQ' %>
+
+<section class="container py-10 max-w-screen-lg">
+  <div class="mb-12 w-fit">
+    <h5 class="text-sm font-semibold tracking-widest uppercase leading-none text-primary"><%= store.name %></h5>
+    <h1 class="text-3xl font-bold leading-none">FAQ</h1>
+  </div>
+
+  <div class="bg-muted backdrop-blur-sm rounded-cc border p-6 space-y-6">
+    <div>
+      <h2 class="text-xl font-semibold">Como funciona a entrega dos produtos?</h2>
+      <p>Após a confirmação do pagamento, seu pedido é processado e os itens ficam disponíveis em <a href="/account/orders" class="underline">Meus Pedidos</a>. Alguns produtos exigem resgate em jogo ou via código.</p>
+    </div>
+
+    <div>
+      <h2 class="text-xl font-semibold">Quais formas de pagamento vocês aceitam?</h2>
+      <p>PIX, cartão de crédito e carteiras digitais (quando disponíveis).</p>
+    </div>
+
+    <div>
+      <h2 class="text-xl font-semibold">Posso pedir reembolso?</h2>
+      <p>Sim, conforme a nossa política de reembolso. Fale com o suporte informando o número do pedido.</p>
+    </div>
+
+    <div>
+      <h2 class="text-xl font-semibold">Preciso informar meu usuário do Roblox?</h2>
+      <p>Somente nos produtos que solicitarem esse dado durante a compra.</p>
+    </div>
+
+    <div>
+      <h2 class="text-xl font-semibold">Como falo com o suporte?</h2>
+      <p>Use o botão de suporte no rodapé ou envie e-mail para <a href="mailto:<%= store.business.email %>" class="underline"><%= store.business.email %></a>.</p>
+    </div>
+  </div>
+</section>

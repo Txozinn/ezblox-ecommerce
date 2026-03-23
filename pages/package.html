@@ -1,0 +1,213 @@
+<% layout "layouts/layout" , scripts: '/scripts/package.js' , page_title: package.name %>
+
+  <script id="__centralcart_package_variations" type="application/json"><%= package.variations | json %></script>
+
+  <% centralcart assign display_package=package if package.is_variation_parent and package.variations.size> 0
+    assign selected_variation = package.variations | where: "slug", query.variation | first
+    if selected_variation == null
+    assign selected_variation = package.variations | where: "id", query.variation | first
+    endif
+    assign first_variation = package.variations | first
+    assign display_package = selected_variation | default: first_variation
+    endif
+    centralcart %>
+
+    <script id="__centralcart_package_fields" type="application/json"><%= display_package.fields | json %></script>
+
+    <% capture content %>
+      <div id="custom-fields" class="w-full flex flex-col">
+        <div id="custom-fields-fields" class="space-y-4"></div>
+        <button id="custom-fields-confirm" class="btn-primary h-10 w-full mt-6">
+          Confirmar
+        </button>
+      </div>
+      <% endcapture %>
+
+        <% render 'components/dialog' , id: 'custom-fields' , title: display_package.name, content: content %>
+
+          <div class="py-12 package-wrapper" data-package-id="<%= display_package.id %>"
+            data-is-variation-parent="<%= package.is_variation_parent %>">
+            <div class="container">
+              <div class="grid grid-cols-1 md:grid-cols-[2.5fr_1fr] gap-4">
+                <div class="space-y-4">
+                  <div class="border bg-muted backdrop-blur-sm h-fit rounded-cc p-4 flex-1">
+                    <div class="flex flex-wrap gap-6">
+                      <div class="w-full md:w-1/2">
+                        <!--
+              <img 
+                id="package-image"
+                alt="<%= display_package.name %>"
+                class="rounded-md w-full object-cover
+                <% if config.fixed_aspect_ratio == true %>aspect-video<% endif %>" 
+                src="<% if display_package.image %><%= display_package.image %><% else %><%= 'public/assets/templates/KOPY/no-image.png' | cdn %><% endif %>"
+              >
+-->
+
+                        <div
+                          class="w-full <% if config.fixed_aspect_ratio == true %>aspect-video<% else %>aspect-[16/9]<% endif %> bg-muted rounded-md overflow-hidden">
+                          <img id="package-image" alt="<%= display_package.name %>" loading="lazy"
+                            class="w-full h-full object-cover"
+                            src="<% if display_package.image %><%= display_package.image %><% else %><%= 'public/assets/templates/KOPY/no-image.png' | cdn %><% endif %>">
+                        </div>
+
+                      </div>
+
+
+                      <div class="flex flex-col w-full flex-1">
+                        <h3 id="package-name" title="<%= display_package.name %>"
+                          class="text-xl font-semibold line-clamp-2">
+                          <%= display_package.name %>
+                        </h3>
+
+                        <div class="flex items-center gap-2 mt-2 mb-4">
+                          <% if config.show_sales==true %>
+                            <p id="package-sales"
+                              class="inline-flex items-center px-2.5 py-0.5 text-xs bg-foreground/10 font-medium rounded-[4px]">
+                              <%= display_package.sales %> venda<% if display_package.sales> 1 %>s<% endif %>
+                            </p>
+                            <% endif %>
+
+                              <p id="package-stock"
+                                class="inline-flex items-center px-2.5 py-0.5 text-xs bg-foreground/10 font-medium rounded-[4px]">
+                                <%= display_package.stock.quantity | default: '100+' %> em estoque
+                              </p>
+
+                              <% if package.is_auto_delivery %>
+                                <p
+                                  class="inline-flex items-center px-2.5 py-0.5 text-xs bg-primary font-medium rounded-[4px]">
+                                  <i data-lucide="zap" class="w-4 h-4 mr-1"></i> Entrega automática
+                                </p>
+                                <% endif %>
+                        </div>
+
+                        <% if display_package.pricing.compare_at %>
+                          <div id="package-percent-discount-container" class="flex gap-2 items-center">
+                            <p id="package-compare-at"
+                              class="text-base leading-none line-through text-muted-foreground">
+                              <%= display_package.pricing.compare_at | format_price %>
+                            </p>
+
+                            <div
+                              class="h-5 rounded-md text-xs bg-primary/10 px-1 text-primary border border-primary/20 inline-flex gap-1 items-center">
+                              <i data-lucide="trending-down" class="size-3.5 sm:size-4"></i>
+                              <span class="text-xs font-semibold">
+                                <span class="sm:sr-only">-</span>
+                                <span id="package-percent-discount">
+                                  <%= display_package.pricing.percent_discount | abs | round %>
+                                </span>
+                                % OFF
+                              </span>
+                            </div>
+                          </div>
+                          <% endif %>
+
+                            <div class="mb-6">
+                              <h4 id="package-price" class="text-2xl font-bold leading-6">
+                                <%= display_package.pricing.price | format_price %>
+                              </h4>
+
+                              <% assign pix_gateway=gateways | where: "name" , "PIX" | first %>
+                                <% if pix_gateway %>
+                                  <p class="text-xs sm:text-sm text-muted-foreground">À vista no Pix</p>
+                                  <% endif %>
+                            </div>
+
+                            <% render 'components/variations-list' , package: package %>
+
+                              <div class="mt-auto w-full space-y-2 rounded-cc p-3 border">
+                                <button id="purchase-button" class="btn-primary h-10 w-full whitespace-nowrap"
+                                  onclick="cartAdd(true)" <% if display_package.stock.available==false %>disabled<%
+                                    endif %>
+                                    >
+                                    <i data-lucide="shopping-basket" class="w-5 h-5"></i>
+                                    Comprar agora
+                                </button>
+
+                                <button id="add-to-cart-button" class="btn-outline h-10 w-full whitespace-nowrap"
+                                  onclick="cartAdd()" <% if display_package.stock.available==false %>disabled<% endif %>
+                                    >
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                    Adicionar ao carrinho
+                                </button>
+                              </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="border bg-muted backdrop-blur-sm p-4 rounded-cc mt-4">
+                    <h4 class="text-lg font-semibold leading-5">Descrição</h4>
+                    <div id="package-description" class="centralcart-content mt-4">
+                      <%= display_package.description %>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-4 order-2 sm:order-1 md:max-w-sm w-full">
+                  <div class="p-4 bg-muted backdrop-blur-sm border rounded-cc">
+                    <div class="flex gap-1.5">
+                      <i data-lucide="package-check" class="text-secondary"></i>
+                      <p class="font-medium">Entrega imediata</p>
+                    </div>
+                    <p class="text-sm text-muted-foreground mt-2">
+                      Receba o seu pacote imediatamente após o pagamento.
+                    </p>
+                  </div>
+
+                  <div class="p-4 bg-muted backdrop-blur-sm border rounded-cc">
+                    <div class="flex gap-1.5">
+                      <i data-lucide="shield-check" class="text-secondary"></i>
+                      <p class="font-medium">Segurança total</p>
+                    </div>
+                    <p class="text-sm text-muted-foreground mt-2">
+                      Seus dados são criptografados de ponta-à-ponta durante todo o processo.
+                    </p>
+                  </div>
+
+                  <div class="p-4 bg-muted backdrop-blur-sm border rounded-cc">
+                    <div class="flex gap-1.5">
+                      <i data-lucide="credit-card" class="text-secondary"></i>
+                      <p class="font-medium">Formas de pagamento</p>
+                    </div>
+                    <p class="text-sm text-muted-foreground mt-2">
+                      Aceitamos os meios de pagamentos mais populares!
+                    </p>
+                    <div class="flex gap-3 mt-2 bg-background py-2 px-3 rounded-cc border border-foreground/10 w-fit">
+                      <% for gateway in gateways %>
+                        <img src="<%= '/public/gateway-icons/icon-' | cdn %><%= gateway.name | downcase %>.svg"
+                          class="w-6 h-6" />
+                        <% endfor %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="package-list" data-category-id="<%= package.category_id %>"
+              data-current-package="<%= package.parent_id | default: package.id %>">
+            </div>
+          </div>
+
+          <script>
+            (function () {
+              const container = document.getElementById('custom-fields-fields');
+
+              function render(fields) {
+                if (!container) return;
+
+                if (!Array.isArray(fields) || fields.length === 0) {
+                  container.innerHTML = '<p class="text-sm text-muted-foreground">Nenhum campo adicional necessário.</p>';
+                  return;
+                }
+
+                const html = fields
+                  .map((field) => `<% render 'components/custom-field' %>`)
+                  .join('');
+
+                container.innerHTML = html;
+
+                window.CustomFields.afterRender(container);
+              }
+
+              window.CustomFields = Object.assign(window.CustomFields || {}, { render });
+            })();
+          </script>

@@ -1,0 +1,116 @@
+<!-- Botão flutuante -->
+<button id="contact-fab"
+  class="fixed z-30 bottom-5 right-5 rounded-full h-12 px-5 bg-primary text-background font-semibold shadow-lg border border-foreground/10 hover:opacity-90"
+  type="button" aria-haspopup="dialog" aria-controls="contact-panel">
+  Ajuda / Contato
+</button>
+
+<!-- Overlay + Slide-over -->
+<div id="contact-overlay" class="fixed inset-0 z-40 hidden">
+  <div class="absolute inset-0 bg-black/50"></div>
+
+  <aside id="contact-panel"
+    class="absolute right-0 top-0 h-full w-full sm:w-[420px] bg-background text-foreground border-l rounded-none sm:rounded-s-cc shadow-xl translate-x-full transition-transform">
+    <header class="p-4 border-b flex items-center justify-between">
+      <h3 class="font-semibold">Fale com a gente</h3>
+      <button id="contact-close" class="size-9 grid place-items-center rounded-md border hover:bg-foreground/5" aria-label="Fechar">
+        <i data-lucide="x" class="size-4"></i>
+      </button>
+    </header>
+
+    <div class="p-4 space-y-6 overflow-y-auto h-[calc(100%-56px)]">
+      <!-- FAQ curtinho dentro do contato -->
+      <div>
+        <h4 class="text-sm font-semibold mb-2">Respostas rápidas</h4>
+        <ul class="text-sm space-y-1">
+          <li>• Entrega após confirmação do pagamento.</li>
+          <li>• PIX, cartão e carteiras digitais.</li>
+          <li>• Reembolso conforme política.</li>
+        </ul>
+        <a href="/faq" class="mt-2 inline-flex text-xs underline">Ver FAQ completa</a>
+      </div>
+
+      <!-- Formulário -->
+      <form id="contact-form" class="space-y-3" method="POST" action="/contact">
+        <div>
+          <label for="c-name" class="text-sm font-medium">Seu nome</label>
+          <input id="c-name" name="name" type="text" required
+                 class="mt-1 w-full rounded-cc border bg-muted px-3 h-10 outline-none focus:border-foreground/30" />
+        </div>
+
+        <div>
+          <label for="c-email" class="text-sm font-medium">Seu e-mail</label>
+          <input id="c-email" name="email" type="email" required
+                 class="mt-1 w-full rounded-cc border bg-muted px-3 h-10 outline-none focus:border-foreground/30" />
+        </div>
+
+        <div>
+          <label for="c-topic" class="text-sm font-medium">Assunto</label>
+          <select id="c-topic" name="topic"
+                  class="mt-1 w-full rounded-cc border bg-muted px-3 h-10 outline-none focus:border-foreground/30">
+            <option value="duvida">Dúvida</option>
+            <option value="pedido">Pedido / Entrega</option>
+            <option value="pagamento">Pagamento</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="c-message" class="text-sm font-medium">Mensagem</label>
+          <textarea id="c-message" name="message" rows="4" required
+                    class="mt-1 w-full rounded-cc border bg-muted px-3 py-2 outline-none focus:border-foreground/30"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="submit" class="btn-primary">Enviar</button>
+          <a href="mailto:<%= store.business.email %>?subject=Contato%20-%20<%= store.name %>"
+             class="btn-ghost text-sm">Enviar por e-mail</a>
+        </div>
+
+        <p id="contact-success" class="hidden text-xs text-green-500">Mensagem enviada! Obrigado por falar com a gente 💙</p>
+        <p id="contact-error" class="hidden text-xs text-red-500">Não conseguimos enviar agora. Tente o botão “Enviar por e-mail”.</p>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<style>
+  .btn-primary { @apply bg-white text-[#0B0E14] hover:bg-white/90 transition rounded-cc px-4 h-9 inline-flex items-center justify-center text-sm font-semibold; }
+  .btn-ghost   { @apply bg-transparent hover:bg-foreground/5 transition rounded-cc px-4 h-9 inline-flex items-center justify-center; }
+  @media (prefers-reduced-motion: reduce) {
+    #contact-panel { transition: none; }
+  }
+</style>
+
+<script>
+  // Abre/fecha painel
+  (function () {
+    const fab = document.getElementById('contact-fab');
+    const overlay = document.getElementById('contact-overlay');
+    const panel = document.getElementById('contact-panel');
+    const closeBtn = document.getElementById('contact-close');
+    const open = () => { overlay.classList.remove('hidden'); requestAnimationFrame(()=> panel.classList.remove('translate-x-full')); }
+    const close = () => { panel.classList.add('translate-x-full'); setTimeout(()=> overlay.classList.add('hidden'), 180); }
+    fab?.addEventListener('click', open);
+    closeBtn?.addEventListener('click', close);
+    overlay?.addEventListener('click', (e)=> { if (e.target === overlay) close(); });
+
+    // Envio do formulário (POST → /contact; fallback mailto)
+    const form = document.getElementById('contact-form');
+    const ok = document.getElementById('contact-success');
+    const err = document.getElementById('contact-error');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err?.classList.add('hidden'); ok?.classList.add('hidden');
+      try {
+        const data = new FormData(form);
+        const res = await fetch(form.action || '/contact', { method: 'POST', body: data });
+        if (!res.ok) throw new Error('fail');
+        ok?.classList.remove('hidden');
+        form.reset();
+      } catch {
+        err?.classList.remove('hidden');
+      }
+    });
+  })();
+</script>

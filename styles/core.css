@@ -1,0 +1,214 @@
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+@keyframes fade-in {
+  from {
+      background-color: rgba(0, 0, 0, 0);
+  }
+  to {
+      background-color: rgba(0, 0, 0, 0.8);
+  }
+}
+
+@keyframes fade-out {
+  from {
+      background-color: rgba(0, 0, 0, 0.8);
+  }
+  to {
+      background-color: rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+      transform: translateX(500px);
+  }
+  to {
+      transform: translateX(0px);
+  }
+}
+
+@keyframes slide-out {
+  from {
+      transform: translateX(0px);
+  }
+  to {
+      transform: translateX(500px);
+  }
+}
+
+
+#cart-drawer[data-state="open"] {
+  animation: fade-in 0.4s forwards;
+}
+
+#cart-drawer[data-state="closed"] {
+  animation: fade-out 0.4s forwards;
+}
+
+#cart-drawer[data-state="open"] > div {
+  animation: slide-in 0.4s forwards;
+}
+
+#cart-drawer[data-state="closed"] > div {
+  animation: slide-out 0.4s forwards;
+}
+
+.dialog[data-state="open"] {
+  animation: fade-in 0.4s forwards;
+}
+
+.dialog[data-state="closed"] {
+  animation: fade-out 0.4s forwards;
+}
+
+.dialog[data-state="open"] > div {
+  animation: dialog-in 0.2s forwards;
+}
+
+.dialog[data-state="closed"] > div {
+  animation: dialog-out 0.2s forwards;
+}
+
+@keyframes dialog-in {
+  from {
+      opacity: 0;
+      scale: 50%;
+  }
+  to {
+      opacity: 1;
+      scale: 100%;
+  }
+}
+
+@keyframes dialog-out {
+  from {
+      opacity: 1;
+      scale: 100%;
+  }
+  to {
+      opacity: 0;
+      scale: 50%;
+  }
+}
+
+.reveal-fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition-delay: var(--delay, 0s);
+}
+
+.reveal-fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.centralcart-content iframe {
+  aspect-ratio: 16 / 9;
+  border-radius: 0.5rem;
+  width: 100%;
+  height: auto;
+}
+
+.grid-background {
+  background-image: linear-gradient(to right,hsla(0,0%,100%,.03) 1px,transparent 1px),linear-gradient(to bottom,hsla(0,0%,100%,.03) 1px,transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 60% 85% at 40% 30%, #000 0%, #fff0 110%)
+}
+
+.custom-bg-mask {
+	mask-image: linear-gradient(hsl(var(--background)), rgba(0, 0, 0, 0.3), rgb(0, 0, 0, 0));
+}
+
+@keyframes loading {
+  0% {
+      left: -50%;
+  }
+
+  to {
+      left: 100%;
+  }
+}
+
+.detail-dash {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.1) 50%, hsl(var(--foreground) / 0) 0%);
+  background-position: center bottom;
+  background-size: 16px;
+  background-repeat: repeat-x;
+  width: 100%;
+  height: 1px;
+}
+
+/* Sidebar categories */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary));
+  border-radius: 0.25rem;
+}
+
+.cat-dropdown {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: top;
+}
+
+.cat-dropdown:not(.hidden) {
+  animation: slideDown 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+#mobile-categories-dropdown:not(.hidden) {
+  animation: slideInMobile 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInMobile {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-subcategories:not(.hidden) {
+  animation: slideInSub 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInSub {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+/* Sidebar categories */
